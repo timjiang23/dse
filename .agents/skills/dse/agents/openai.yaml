@@ -1,0 +1,4 @@
+interface:
+  display_name: "DSE 多代理交流迭代"
+  short_description: "让 Codex 启动独立子代理，交换实测方案并集成验证"
+  default_prompt: "请用 $dse 启动两名子代理，围绕我的目标独立实现，双方锁定后交换代码和证据，再各自改进，由主对话集成并验证最佳方案。"
