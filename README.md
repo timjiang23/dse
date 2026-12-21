@@ -18,6 +18,24 @@
 
 `rtl-orfs` 是可选的独立领域 Skill，需要在使用它的环境中另行提供。也可让两个分支都使用相同指南。模型、推理强度和并发上限由当前 Codex 环境决定。
 
+## 用 rtl-eval 统一评测 RTL
+
+`rtl-eval` 是有、无领域 Skill 的代理均可直接运行的公共命令。它使用 ORFS 原生综合、Verilator、Icarus 和 OpenSTA，输出严格 lint、RTL 与网表仿真、面积、时序、VCD 功耗、吞吐和相对原版分数。运行时不读取优化指南。
+
+> $dse 起两名子代理优化调度器，A 使用 $rtl-orfs，B 不加载优化指南。用 rtl-eval 给双方同一套公开测试、评分和原版测量。每人 12 轮，3 轮后交换一次，主对话复测并集成最佳合格版。
+
+先按 [环境说明与配置约定](.agents/skills/dse/references/rtl-eval.md) 设置 ORFS_ROOT、工具与平台。以下示例可在仓库根运行。
+
+```bash
+TASK=examples/rtl-eval/arbiter
+RUN="$(mktemp -d)"
+./rtl-eval "$TASK/eval.json" --rtl "$TASK/rtl" --reference --out "$RUN/base"
+cp -R "$TASK/rtl" "$RUN/branch-a"
+./rtl-eval "$TASK/eval.json" --rtl "$RUN/branch-a" --baseline "$RUN/base/measure.json" --out "$RUN/a0"
+```
+
+示例含 [闭环轮转仲裁器](examples/rtl-eval/arbiter) 和 [逐拍乘加通路](examples/rtl-eval/mac)。后者也提供 ASAP7 RVT TC 的 `asap7.json`。默认仅评估综合后网表，项目的功能断言与评分目标须按需接入。启用真实 EDA 集成测试可运行 `RTL_EVAL_E2E=1 python3 -B -m unittest discover -s tests -v`。
+
 ## 在其他项目使用
 
 在运行 Codex 的机器上克隆本仓库。只在某个项目使用时，把完整的 `.agents/skills/dse/` 复制到目标项目同一路径。若要在本机多个项目中使用，可以把它链接到个人技能目录。

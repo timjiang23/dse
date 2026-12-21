@@ -1,0 +1,8 @@
+{
+  "design_config": "config.mk", "tb_files": ["tb.sv"],
+  "scope": "tb/dut", "clock": "clk", "period_ps": 3000,
+  "replay": "fixed",
+  "weights": {"period_ns": -35, "energy_pj": -30, "power_mw": -15, "area_um2": -20},
+  "limits": {"area_um2": {"max_ratio": 1.15}, "power_mw": {"max_ratio": 1.35},
+             "energy_pj": {"max_ratio": 1.20}}
+}

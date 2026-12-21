@@ -1,0 +1,10 @@
+{
+  "design_config": "config.mk", "tb_files": ["tb.sv"],
+  "scope": "tb/dut", "clock": "clk", "period_ps": 2000,
+  "replay": "closed_loop",
+  "weights": {"throughput": 40, "p99_cycles": -15, "period_ns": -10,
+              "energy_pj": -15, "power_mw": -5, "area_um2": -15},
+  "limits": {"throughput": {"min_ratio": 0.95}, "p99_cycles": {"max_ratio": 1.2},
+             "max_missed": {"max": 12}, "area_um2": {"max_ratio": 1.45},
+             "power_mw": {"max_ratio": 1.55}, "energy_pj": {"max_ratio": 1.2}}
+}
