@@ -18,6 +18,14 @@
 
 `rtl-orfs` 是可选的独立领域 Skill，需要在使用它的环境中另行提供。也可让两个分支都使用相同指南。模型、推理强度和并发上限由当前 Codex 环境决定。
 
+## 有本地 DC 反馈时自动校准
+
+在 RTL 任务中，把本地 Synopsys Design Compiler 的结果交给主对话，或指定获准读取的私有记录。主对话会在启动、恢复或收到反馈时按[DC 校准指南](.agents/skills/dse/references/dc-correlation.md)登记配对证据，先冻结预测与送验顺序，回传后核对偏差。直接用项目流程即可，无需安装其他技能。没有反馈时沿用原流程。
+
+> $dse 两个分支用项目综合脚本优化 RTL，每人四轮。已有本地 DC 的基线与两版候选回传，只有主对话可读。公开分数按原规则保留，请给出下一批送验建议。
+
+校准发生在 Codex 主对话中。`rtl-eval` 和交接脚本不读取私有记录，也不启动 DC。实际目标库验收仍需同版实测。
+
 ## 用 rtl-eval 统一评测 RTL
 
 `rtl-eval` 是有、无领域 Skill 的代理均可直接运行的公共命令。它使用 ORFS 原生综合、Verilator、Icarus 和 OpenSTA，输出严格 lint、RTL 与网表仿真、面积、时序、VCD 功耗、吞吐和相对原版分数。运行时不读取优化指南。
@@ -65,7 +73,7 @@ ln -s "$PWD/.agents/skills/dse" "$HOME/.agents/skills/dse"
 - [SKILL.md](.agents/skills/dse/SKILL.md) 定义主对话工作流。
 - [调度手册](.agents/skills/dse/references/dispatch.md) 提供可直接填充的子代理消息、交接格式、失败恢复和手动调度方式。
 - [exchange.py](.agents/skills/dse/scripts/exchange.py) 使用 Python 3.9+ 标准库管理阶段锁、快照和发布记录。它不启动模型，也不替代真实工程验证。没有共享磁盘时，由主对话按同一流程中转。
-- [回归测试](tests/test_exchange.py) 覆盖未收齐时拒绝发布、最终封存、跨阶段复用、快照校验等场景。
+- [守护测试](tests/README.md) 覆盖交接、统一评测、DC 配对与隐私边界。另有 8 例独立模型回归题。
 
 ```bash
 python3 -B -m unittest discover -s tests -v

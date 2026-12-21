@@ -131,6 +131,23 @@ class ExchangeTests(unittest.TestCase):
         (p / "candidate.txt").write_text("other version")
         self.command("lock", 2, "a", error="previous pick changed")
 
+    def test_dc_ledger_is_not_a_handoff(self):
+        self.command("init")
+        private = self.run_dir.parent / "dc-feedback.md"
+        private.write_text("private feedback sentinel")
+        a = self.packet("a", 1)
+        leaked = a / private.name
+        leaked.write_bytes(private.read_bytes())
+        self.command("lock", 1, "a", error="allowed")
+        leaked.unlink()
+        self.packet("b", 1)
+        for agent in ("a", "b"):
+            self.command("lock", 1, agent)
+        self.command("release", 1)
+        for path in self.run_dir.rglob("*"):
+            if path.is_file():
+                self.assertNotIn(private.read_bytes(), path.read_bytes())
+
     def test_detect_altered_lock(self):
         self.command("init")
         self.packet("a", 1)
